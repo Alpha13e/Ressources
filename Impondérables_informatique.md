@@ -83,6 +83,72 @@ contient le plus gros de Mathjax.
 
 - $\propto$: `\propto`, proportionnel
 # Environnement VsCode
+Dans la programmation/numérique il y a 2 écoles d'environnement: Un éditeur par language ou un seul pour tous. C'est ce deuxième choix que j'ai fait, ce qui m'amène vers **VScode** *(l'alternative, Vim/Neovim a une courbe de progression énorme)*. Voici un guide basique:
+
+L'idéal est d'ouvrir un dossier: cela permet de tout avoir dans l'exploreur du panneau de gauche. Vous pouvez alors cliquer-déposer les fichiers dans l'éditeur, en fenêtres de votre choix. Vous avez aussi accès à outline, l'architecture dynamique du document. Explorez ce panneau gauche il peut être intéressant.
+
+Il contient, entre autres, les extensions: C'est la force de l'environnement: la communauté complète les fonctionnalités de VScode. Si vous voulez faire un truc en plus, c'est là qu'il faut regarder. Mes extensions:
+
+- `vscode-pdf` permet d'ouvrir des PDF.
+- `Code Runner` est en or: il crée l'interface pour faire tourner tout fichier dans le terminal (le bouton Run est lié à une commande personnalisable). L'essentiel des languages vient du terminal: on peut donc les intégrer très facilement.
+- `Markdown All in One` pour visionner/éditer des fichiers comme celui-ci *(.md)*.
+- `Markdown Table` permet un formatage simple des tableaux markdown. Une fois initié, utilisez tab pour vous y déplacer.
+- `Markdown Preview Enhanced` est un package qui pousse markdown à l'extrème (voir la docu). Seul moyen fiable de convertir les markdown en pdf selon moi, nécessite d'installer pandoc.
+- `C/C++ Extension Pack`, package de Microsoft pour ce language
+- `Jupyter`, package de Microsoft pour un environnement mixte python et markdown. Très pratique !
+- `LaTeX Workshop` pour le language de balisage. Vous aurez potentiellement besoin de télécharger texlive-full manuellement.
+- `Octave Debugger` pour remplacer Matlab, excessivement lourd. On utilise Octave via Code Runner pour fair tourner le code.
+- `HTML Preview` transparent, pour visionner des pages internet via vscode.
+- `Github Pull Request` Transparent. Voir plus bas.
+
+### Code Runner
+Voici un extrait de mon fichier `settings.json` (paramètres de vscode) pour l'extension Code Runner (je suis sous Linux Mint).
+
+```json
+"code-runner.executorMap": {
+  "matlab":"cd $dir && octave  -q --traditional --eval \"$fileNameWithoutExt; quit;\"",
+  "c": "cd $dir && gcc $fileName -lm -o $fileNameWithoutExt && $dir$fileNameWithoutExt",
+  "cpp": "cd $dir && g++ $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt",
+  "python": "/usr/bin/python3",
+}
+```
+
+### Markdown Prevew Enhanced
+J'ai eu de gros problèmes pour convertir un fichier Markdown en PDF, toutes les solutions immédiates sont imparfaites: ils ne peuvent pas compiler les formules, ou les images, ou sont sensibles à la casse.
+
+La solution: **pandoc**, LE convertisseur général. Il peut tout faire donc est complexe: installez-le (il y a potentiellement des dépendances à installer manuellement, même "obsolètes"). Pour l'interface, installez l'extension, ouvrez le preview, clic droit, export, pandoc. Vous retrouverez le pdf dans le dossier parent. Ne supprimez pas les icônes en haut de la fenêtre, vous risquez de les perdre étrangement. J'allais oublier, vous avez besoin d'un préfixe à vôtre document:
+
+```md
+---
+title: Titre
+subtitle: Soustitre
+author: Auteur
+output: pdf_document
+toc: true
+geometry:
+- top=20mm
+- left=35mm
+- right=35mm
+- bottom=20mm
+header-includes:
+  - \usepackage{float}
+  - \makeatletter\def\fps@figure{H}\makeatother
+  - \usepackage{pgfplots}
+  - \pgfplotsset{compat=1.18}
+  - \usepackage{float}
+  - \makeatletter\def\fps@figure{H}\makeatother
+---
+```
+
+Seul output est nécessaire, le reste est bonus. `toc` est Table of Contents, `geometry` réduit les marges à ma préférence, et `header-includes` empêche les images d'être déplacées (ai).
+
+<span style="color:green">
+<center>
+
+**Bref, comme toujours, expérimentez !**
+
+</center>
+</span>
 
 # Git/GitHub
 > **Git** est un système de sauvegarde de fichier avec contrôle de version, toutes les modifications sont sauvegardées afin d'être capable de les annuler au besoin.
