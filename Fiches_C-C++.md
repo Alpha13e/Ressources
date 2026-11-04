@@ -5,42 +5,17 @@ Ce langage est compilé il nécessite donc un compilateur. Celui-ci dépend du l
 <u>Extensions:</u>
 
 - **C/C++ Extension Pack (9)**; on remplace C/C++ runner par **Code runner**;
-- **changd** : code completion mais flag les fonctions input/output: Pas grave, ça marche.
+- **changd** : code completion mais flag les fonctions input/output: Pas grave, ça marche. J'en ai pas besoin sur cette config.
   
 - **Pour utiliser la fonction input:** Activer *Code-runner: Run In Terminal* dans les paramètres *(ctrl + ,)*.
 
-**Pour utiliser `math.h` il fait que le prompt appelant le compilateur (gcc) ait `-lm` avant le `-o`  Voir `code-runner.executorMap` dans les paramètres de VsCode.
+**Pour utiliser `math.h` il fait que le prompt appelant le compilateur (gcc) ait `-lm` avant le `-o`  Voir `code-runner.executorMap` dans les paramètres de VsCode.**
 
 # C
 
-<u>**Fonctions utiles:**</u>
-
-- `perror("errorname")` renvoie une erreur
-- Pour ouvrir un ficher :
-```C
-FILE *f; // initie type var
-f=fopen("filepath","r+"); //ouvre: r read, w write
-if (f == NULL){ // Vérifie que ca marche
-    perror("Error: Could not open file\n");
-    return 1;
-}
-else printf("Ex3 is working...\n");
-```
-  voir cours pr fonctions.
-- `while ((c=fgetc(f))!='\n' && c != EOF) i++;` On peut tt faire en 1 ligne
-- `strtok`: split. 1er appel `char *n=strtok(l,",\n")` appels suivants `n=strtok(NULL,",\n")`. Coupe à `,` **OU** `\n`.
-
-- Possible méthode utile:
-```C
-if (c=='\n'){
-    fseek(f,-1,SEEK_CUR);// moves back the cursor
-    fputc(' ',f); // remplace le caractère
-    fflush(f);// force la syncro du buffer, cas spécial en C (changements entre read & write modes)
-}
-```
-
 > La section **C++** n'indique que les différences, les bases sont ici.
 
+## Structure 
 Il y a différentes parties dans un programme, toutes **séparées par des acollades** *(on peut en ajouter sans argument pour avoir des variables locales)*:
 - La discussion avec le compilateur avec le `#`. Généralement l'import de bibliothèques, peut aussi devenir des instructions complexes (*if*... Voir Internet pour plus de précisions, ébauche TP1 2025):
 
@@ -61,7 +36,7 @@ void stuff()
 
 - Le coeur du programme, appelant les fonctions (début du curseur):
 ```C
-int main(void){
+int main(){
     ...
     return 0; // Succès
 }
@@ -83,6 +58,8 @@ Les commentaires inline sont avec `//`, bloc de texte avec les bornes `/*...*/`.
 ```C
 printf("%i entier, %c caractère...\n",12,'x');
 ```
+
+**On peut se contenter de `int` (%d), et `float` (%f).**
 
 |  Type  | Symbole | Rendu                           |
 | :----: | :-----: | ------------------------------- |
@@ -153,7 +130,39 @@ while (i!=5) // booléen, la boucle ne duraunt qu'une ligne, les accolades sont 
 On peut omettre les acollades si la boucle tient en une ligne.
 
 ## Pointeurs
+### Nouvelle version
 
+```c
+#include <stdio.h>
+
+int main(){
+    float a=3.1415;
+    float* ptr_a=&a; // C'est le pointeur d'un float avec ptr convention arbitraire, et & accède au chemin
+    printf("a=%f, adresse: %p, déférencée: %f\n", a, ptr_a, *ptr_a); // %p permet de print un pointeur, puis on récupère la valeur sur le pointeur.
+    *ptr_a=13.37;
+    printf("%f\t%f\n",*ptr_a, a); // une adresse déférencée est la variable. On peut donc modifier !
+}
+```
+On déclare une variable, **stocke son adresse** dans une var de type **adresse de float**, puis affiche le pointeur, et **accède** à la variable via le pointeur. On vérifie que les deux sont liés.
+
+- `int*` type pointeur sur int
+- `&var` renvoie le pointeur de var
+- `printf("%p",ptr)` Affichage d'adresse
+- `*ptr` déréférence, accède à la variable à l'adresse ptr
+
+```c
+int* T=(int*) malloc(n*sizeof(int));
+```
+Définition et alloccation de mémoire d'un tableau par pointeur (`n` taille).
+Navigation à la position `i` avec `*(T+i)` (équivalent `T[i]`, si on veut s'embêter).
+
+**Si ca fait sens**, on peut démalloc: `free(T)`. 
+
+**Struct**: Quand le struct est un pointeur, utiliser `struct->var` pour accéder à la variable, plutôt que `(*struct).var`. Quand struct est un pointeur, tjrs utiliser `->` !! 
+
+> Revoir TD5 Seatech 1A !
+
+### Ancienne version
 - `*` devant élément: pointeur (adresse) de l'élément.
 - `&` devant élément: inverse type: 
   - pr pointeur donne valeur;
@@ -170,6 +179,11 @@ On peut omettre les acollades si la boucle tient en une ligne.
 int *tab=malloc(nb_element*sizeof(int));
 ```
 
+### Autre vision:
+- &x accède l'adresse et métadata de x. On ne peut donc pas le stocker directement ds un int par exemple. On utilise donc 
+- int* (type pointeur vers short)
+- *adresse_de_x=x différente du précédent: déréférencement, récupère la valeur
+- 
 ## Pseudoclasses
 
 ```C
@@ -192,5 +206,30 @@ Nom_Classe add(Nom_Classe a, Nom_Classe b){
 
 int sqrt(Nom_Classe a){
     return a**0.5
+}
+```
+## Fonctions utiles, lecture fichier (a trier)
+
+- `perror("errorname")` renvoie une erreur
+- Pour ouvrir un ficher :
+```C
+FILE *f; // initie type var
+f=fopen("filepath","r+"); //ouvre: r read, w write
+if (f == NULL){ // Vérifie que ca marche
+    perror("Error: Could not open file\n");
+    return 1;
+}
+else printf("Ex3 is working...\n");
+```
+  voir cours pr fonctions.
+- `while ((c=fgetc(f))!='\n' && c != EOF) i++;` On peut tt faire en 1 ligne
+- `strtok`: split. 1er appel `char *n=strtok(l,",\n")` appels suivants `n=strtok(NULL,",\n")`. Coupe à `,` **OU** `\n`.
+
+- Possible méthode utile:
+```C
+if (c=='\n'){
+    fseek(f,-1,SEEK_CUR);// moves back the cursor
+    fputc(' ',f); // remplace le caractère
+    fflush(f);// force la syncro du buffer, cas spécial en C (changements entre read & write modes)
 }
 ```
