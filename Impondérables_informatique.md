@@ -1,4 +1,43 @@
-> Ce document contiendra à terme ce que j'estime nécessaire pour programmer confortablement. Cela restera élémentaire et possiblement inexact.
+> Ce document contiendra à terme ce que j'estime nécessaire pour programmer confortablement, ou utiliser un ordinateur. Cela restera élémentaire et possiblement inexact.
+
+# Installer Windows sans la merde
+> Via windows passer par Rufus, je sais pas faire
+
+J'utilise l'outil de [schneegans.de](https://schneegans.de/windows/unattend-generator/). Il permet de générer un fichier `.xml` pour une instalation automatique et sans le bloatware qui rend windows 11 horrible, ou les conditions hardware.
+[Voici ma configuration](https://schneegans.de/windows/unattend-generator/?LanguageMode=Unattended&UILanguage=fr-FR&Locale=fr-FR&Keyboard=0000040c&UseKeyboard2=true&Locale2=en-GB&Keyboard2=0001040c&GeoLocation=84&PEMode=Generated&Disable8Dot3Names=true&DisableDefender=true&InstallFromMode=Edition&InstallFromEdition=pro&PartitionMode=Unattended&TargetDiskMode=Interactive&PartitionLayout=Automatic&SystemSize=300&RecoveryMode=Partition&RecoverySize=1000&PagingFileMode=Automatic&ProcessorArchitecture=amd64&BypassRequirementsCheck=true&BypassNetworkCheck=true&ComputerNameMode=Custom&ComputerName=Hydrosharks-1&TimeZoneMode=Implicit&UserAccountMode=Unattended&AccountName0=Admin&AccountDisplayName0=&AccountPassword0=&AccountGroup0=Administrators&AccountName1=User&AccountDisplayName1=&AccountPassword1=&AccountGroup1=Users&AutoLogonMode=Own&PasswordExpirationMode=Unlimited&LockoutMode=Default&HideFiles=None&ShowFileExtensions=true&ClassicContextMenu=true&LaunchToThisPC=true&ShowEndTask=true&TaskbarSearch=Hide&TaskbarIconsMode=Default&DisableWidgets=true&LeftTaskbar=true&HideTaskViewButton=true&ShowAllTrayIcons=true&DisableBingResults=true&StartTilesMode=Default&StartPinsMode=Empty&DisableSac=true&DisableFastStartup=true&EnableLongPaths=true&DeleteJunctions=true&AllowPowerShellScripts=true&PreventAutomaticReboot=true&DisableAppSuggestions=true&HideEdgeFre=true&DisableEdgeStartupBoost=true&DeleteWindowsOld=true&DisableAutomaticRestartSignOn=true&PreventDeviceApps=true&ProcessAudit=true&ProcessAuditCommandLine=true&EffectsMode=Default&DeleteEdgeDesktopIcon=true&DesktopIconsMode=Default&StartFoldersMode=Default&CoreIsolationMode=Enabled&WifiMode=Interactive&ExpressSettings=DisableAll&LockKeysMode=Skip&StickyKeysMode=Default&ColorMode=Default&WallpaperMode=Default&LockScreenMode=Default&Remove3DViewer=true&RemoveBingSearch=true&RemoveClipchamp=true&RemoveCopilot=true&RemoveCortana=true&RemoveDevHome=true&RemoveWindowsHello=true&RemoveFamily=true&RemoveInternetExplorer=true&RemoveMixedReality=true&RemoveZuneVideo=true&RemoveNews=true&RemoveOneDrive=true&RemoveOneSync=true&RemovePeople=true&RemovePowerAutomate=true&RemoveQuickAssist=true&RemoveRecall=true&RemoveSolitaire=true&RemoveStepsRecorder=true&RemoveStickyNotes=true&RemoveGetStarted=true&RemoveToDo=true&RemoveWallet=true&RemoveWeather=true&RemoveWindowsMediaPlayer=true&RemoveZuneMusic=true&RemoveWordPad=true&RemoveXboxApps=true&RemoveYourPhone=true&AppLockerMode=Skip).
+Attention je vous conseille de regarder par vous-même, j'ai des partis-pris certains pour une utilisation spécifique ! Rien n'est irréversible cependant. 
+
+Pour l'utiliser, il suffit de le mettre à la racine d'une clé bootable avec l'iso officiel de windows 10/11. Cependant, les outils classiques empêchent l'ajout de fichier après écriture ! Je crois que Rufus a des options pour ca, c'est le meilleur d'ailleurs, mais est disponible uniquement sous windows. Voilà donc la version de linux la plus fiable et simple (oui au terminal !) (merci Gemini !):
+
+Certaines clés usb sout trop vielles et refusent les fichiers les plus volumineux donc on utilise 2 outils, `rsync` pour écrire l'iso et `wimsplit` pour diviser le fichier volumineux. Le guide de l'IA (ca a marché):
+
+1. **Monter l'ISO virtuellement:** 
+On va créer un dossier temporaire et y "attacher" votre fichier ISO pour que Linux le lise comme un vrai DVD :
+`sudo mkdir -p /mnt/iso`
+`sudo mount -o loop /chemin/vers/votre_fichier_windows.iso /mnt/iso`
+*Verification:* Si vous tapez `ls /mnt/iso`, vous verrez apparaître les dossiers d'installation de Windows (boot, efi, sources...). L'ISO est prêt à être lu.
+
+1. **Copier le contenu en ignorant le WIM:** 
+Remplacez `NOM_DE_LA_CLE` par le nom de votre clé (visible dans Dolphin, sous `/run/media/alpha/`) :
+
+`rsync -avP --exclude="sources/install.wim" /mnt/iso/ /run/media/alpha/NOM_DE_LA_CLE/`
+
+*Verification:* Ne pas oublier le `/` à la fin de `/mnt/iso/`. À la fin du processus, la clé contiendra tous les fichiers d'installation, sauf le gros fichier WIM.
+
+1. **Découper le fichier WIM directement vers la clé:** 
+Maintenant, on utilise l'outil `wimsplit` (du paquet `wimlib-utils` à installer) pour découper le fichier source et l'envoyer sur la clé sous forme de morceaux de 3,8 Go (`.swm`):
+
+`wimsplit /mnt/iso/sources/install.wim /run/media/alpha/NOM_DE_LA_CLE/sources/install.swm 3800`
+
+*Verification:* Allez dans le dossier `sources` de votre clé USB via Dolphin. Vous devriez y voir des fichiers nommés `install.swm`, `install2.swm`, etc.
+
+1. **Nettoyer et démonter l'ISO:** 
+Une fois l'opération terminée, détachez l'ISO du système :
+`sudo umount /mnt/iso`
+
+Glissez enfin votre fichier `autounattend.xml` à la racine de la clé via le gestionnaire de fichier. 
+
+> N'hésitez pas à entrer les commandes bêtement, mais n'oubliez pas d'installer les outils !
 
 # Markdown
 > Pour l'instant fourre-tout.
@@ -189,6 +228,13 @@ C'est par l'erreur qu'on apprend, surtout en informatique.
 
 </span>
 
+# Outils du terminal
+## Conversion
+fichiers libreoffice en pdf (sous fedora):
+
+```bash
+libreoffice --headless --convert-to pdf *.docx
+```
 # Venvs
 
 # Raccourcis clavier
